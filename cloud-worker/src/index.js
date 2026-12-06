@@ -1,4 +1,5 @@
 const OPENAI_URL = "https://api.openai.com/v1/images";
+const RESPONSES_URL = "https://api.openai.com/v1/responses";
 
 export default {
   async fetch(request, env) {
@@ -15,9 +16,46 @@ export default {
     if (request.method !== "POST") return json({ error: "Use POST." }, 405);
 
     const url = new URL(request.url);
-    if (url.pathname !== "/generate" && url.pathname !== "/edit") return json({ error: "Not found." }, 404);
+    if (!["/chat", "/generate", "/edit"].includes(url.pathname)) return json({ error: "Not found." }, 404);
 
     try {
+      if (url.pathname === "/chat") {
+        const body = await request.json();
+        if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) {
+          return json({ error: "Send between 1 and 20 chat messages." }, 400);
+        }
+        const messages = body.messages.map(item => {
+          if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string" || !item.content.trim() || item.content.length > 12000) {
+            throw new Error("Each message needs a valid role and text (max 12000 characters).");
+          }
+          return { role: item.role, content: item.content.trim() };
+        });
+        if (messages[messages.length - 1].role !== "user") return json({ error: "The latest message must be from the user." }, 400);
+
+        const upstream = await fetch(RESPONSES_URL, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: env.CHAT_MODEL || "gpt-6.2-sol",
+            instructions: "You are SAUD AI, a helpful personal assistant. Be accurate, warm, practical, and concise. The user often writes in Hindi or Hinglish; reply in the language and style they use. Never claim to have performed actions you cannot perform. If uncertain, say so.",
+            input: messages,
+            max_output_tokens: 1800
+          })
+        });
+        const payload = await upstream.json();
+        if (!upstream.ok) return json({ error: payload?.error?.message || "AI chat request failed." }, upstream.status);
+        let reply = payload?.output_text || "";
+        if (!reply && Array.isArray(payload?.output)) {
+          for (const item of payload.output) {
+            if (item.type === "message" && Array.isArray(item.content)) {
+              reply += item.content.filter(part => part.type === "output_text").map(part => part.text || "").join("");
+            }
+          }
+        }
+        if (!reply.trim()) return json({ error: "AI provider returned no text." }, 502);
+        return json({ reply: reply.trim() });
+      }
+
       let upstream;
       if (url.pathname === "/generate") {
         const body = await request.json();
