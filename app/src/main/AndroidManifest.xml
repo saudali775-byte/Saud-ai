@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="SAUD AI"
+        android:label="SAUD GPT"
         android:icon="@drawable/saud_icon"
         android:roundIcon="@drawable/saud_icon"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
