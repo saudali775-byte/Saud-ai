@@ -54,7 +54,7 @@ fun SaudAiApp(context: Context) {
     val prefs = remember { context.getSharedPreferences("saud_ai", Context.MODE_PRIVATE) }
     var endpoint by remember { mutableStateOf(prefs.getString("image_endpoint", "") ?: "") }
     var messages by remember {
-        mutableStateOf(listOf(ChatMessage("assistant", "Assalamualaikum! Main SAUD AI hoon. Aaj main aapki kya madad kar sakta hoon?")))
+        mutableStateOf(listOf(ChatMessage("assistant", "Assalamualaikum! Main SAUD GPT hoon. Aaj main aapki kya madad kar sakta hoon?")))
     }
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -64,7 +64,7 @@ fun SaudAiApp(context: Context) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF9FC5FF), background = Navy, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Navy)) {
             Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text("SAUD AI", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text("SAUD GPT", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 Text("YOUR AI. YOUR RULES.", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
             }
             Row(
@@ -123,7 +123,7 @@ fun SaudAiApp(context: Context) {
                     }
                     if (busy) {
                         Surface(color = Panel, shape = RoundedCornerShape(14.dp)) {
-                            Text("SAUD AI soch raha hai…", color = Muted, modifier = Modifier.padding(12.dp))
+                            Text("SAUD GPT soch raha hai…", color = Muted, modifier = Modifier.padding(12.dp))
                         }
                     }
                     if (status.isNotBlank()) Text(status, color = Color(0xFFFFC6A8), fontSize = 12.sp)
@@ -136,7 +136,7 @@ fun SaudAiApp(context: Context) {
                         value = input,
                         onValueChange = { input = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("SAUD AI se baat karein…") },
+                        placeholder = { Text("SAUD GPT se baat karein…") },
                         maxLines = 4,
                         shape = RoundedCornerShape(14.dp)
                     )
