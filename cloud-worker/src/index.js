@@ -8,14 +8,19 @@ export default {
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/") {
+      return new Response(JSON.stringify({ service: "SAUD GPT API", status: "online", routes: ["/chat", "/generate", "/edit"] }), {
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
     const json = (body, status = 200) => new Response(JSON.stringify(body), {
       status, headers: { ...cors, "Content-Type": "application/json" }
     });
     if (!env.OPENAI_API_KEY) return json({ error: "Server API key is not configured." }, 500);
     if (request.method !== "POST") return json({ error: "Use POST." }, 405);
 
-    const url = new URL(request.url);
     if (!["/chat", "/generate", "/edit"].includes(url.pathname)) return json({ error: "Not found." }, 404);
 
     try {
@@ -36,8 +41,8 @@ export default {
           method: "POST",
           headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: env.CHAT_MODEL || "gpt-6.2-sol",
-            instructions: "You are SAUD AI, a helpful personal assistant. Be accurate, warm, practical, and concise. The user often writes in Hindi or Hinglish; reply in the language and style they use. Never claim to have performed actions you cannot perform. If uncertain, say so.",
+            model: env.CHAT_MODEL || "gpt-5.6-sol",
+            instructions: "You are SAUD GPT, a helpful personal assistant. Be accurate, warm, practical, and concise. The user often writes in Hindi or Hinglish; reply in the language and style they use. Never claim to have performed actions you cannot perform. If uncertain, say so.",
             input: messages,
             max_output_tokens: 1800
           })
