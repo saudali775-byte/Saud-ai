@@ -1,3 +1,3 @@
-name = "saud-ai-image-worker"
+name = "saud-gpt-api"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
